@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>COBERTURA PANELES SOLARES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--tx:#1d2420;--mu:#66706a;--ac:#e08a00;--ac2:#1f7a52;--bd:#e3dfd3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1d2226;--tx:#eceee9;--mu:#9aa39d;--ac:#f2a93b;--ac2:#4fc08d;--bd:#2d3439;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1d2226;--tx:#eceee9;--mu:#9aa39d;--ac:#f2a93b;--ac2:#4fc08d;--bd:#2d3439;color-scheme:dark}
+*{box-sizing:border-box}
+:root{--g1:#d6efdd;--g2:#cbe8ef;--g3:#fbf1c8;--brick:#a8402a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#0e2a21;--g2:#0d2a34;--g3:#222b13;--brick:#e0745a}}
+:root[data-theme="dark"]{--g1:#0e2a21;--g2:#0d2a34;--g3:#222b13;--brick:#e0745a}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 92% 4%,rgba(255,200,40,.35),transparent 28%),linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3)) fixed;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+.co{font-size:29.33px;font-weight:800;letter-spacing:.1em;color:var(--brick);text-align:center;margin:0 0 2px}
+h1{font-size:24px;letter-spacing:.08em;margin:0 0 4px;text-align:center}
+.sub{color:var(--mu);margin:0 0 18px;text-align:center}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.drop{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+button{background:var(--ac);color:#1d1400;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+input[type=file]{max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.k{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.v{font-size:1.45rem;font-weight:700;margin-top:4px;word-break:break-word}
+.v.s{font-size:1.1rem}
+.hero{border-color:var(--ac2);background:linear-gradient(135deg,var(--card),var(--card))}
+.hero .v{font-size:2.6rem;color:var(--ac2)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:10px}
+.bar{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--mu)}
+.lab{display:flex;gap:6px;font-size:.62rem;color:var(--mu)}
+.lab div{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.note{color:var(--mu);font-size:.85rem;margin-top:12px}
+.err{color:#c0392b;margin-top:10px}
+label{font-size:.9rem;color:var(--mu)}
+input[type=number]{width:70px;padding:5px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+#res{display:none}
+</style>
+<script data-goatcounter="https://juanalba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+<div class="co">GRUPO GUERRO</div>
+<h1>COBERTURA PANELES SOLARES</h1>
+<p class="sub">Sube tu recibo de luz y el tablero calcula cuántos paneles necesitas.</p>
+
+<div class="card drop">
+  <strong>Paso 1 · Sube tu recibo de luz más reciente</strong>
+  <input type="file" id="f" accept="application/pdf">
+  <span class="note" style="margin:0">Sube el PDF original de tu recibo (el que descargas de CFE). El PDF se lee en tu equipo y no se sube a ningún servidor; solo se consulta el código postal para estimar la radiación solar.</span>
+  <label>Eficiencia del sistema (pérdidas): <input type="number" id="ef" value="80" min="50" max="100"> %</label>
+  <button id="go">Analizar PDF</button>
+  <div id="st" class="note" style="margin:0"></div>
+  <div id="er" class="err"></div>
+</div>
+
+<div id="res">
+  <div class="grid">
+    <div class="card"><div class="k">1 · No. de servicio</div><div class="v s" id="r1"></div></div>
+    <div class="card"><div class="k">2 · Período facturado</div><div class="v s" id="r2"></div></div>
+    <div class="card"><div class="k">3 · kWh en un año</div><div class="v" id="r3"></div></div>
+    <div class="card"><div class="k">4 · Promedio mensual kWh</div><div class="v" id="r4"></div></div>
+    <div class="card"><div class="k">5 · Importe del año (MXN)</div><div class="v" id="r5"></div></div>
+    <div class="card"><div class="k">6 · Horas solares pico al mes (prom.)</div><div class="v" id="r6"></div><div class="note" id="r6n" style="margin-top:4px"></div></div>
+  </div>
+  <div class="card hero" style="margin-top:12px">
+    <div class="k">7 · Paneles de 750 Wh sugeridos para cubrir la demanda mensual</div>
+    <div class="v" id="r7"></div>
+    <div class="note" id="r7n"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="k">Consumo por período (kWh) · actual + 5 más recientes</div>
+    <div class="bars" id="bars"></div><div class="lab" id="lab"></div>
+  </div>
+  <div class="card wide" style="margin-top:12px">
+    <div class="k" style="margin-bottom:6px">Detalle leído del recibo · actual + 5 más recientes</div>
+    <table><thead><tr><th>Período</th><th>kWh</th><th>Importe</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div class="note" id="dir"></div>
+  <div class="note">Los datos se leen directamente del PDF; verifica que coincidan con tu recibo. Las horas solares pico se estiman con NASA POWER según el código postal del recibo (o, si no hay conexión, con una tabla aproximada por ciudad); no son un dato del recibo.</div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const nf=(n,d=0)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+/*PARSE*/
+const CIT=[["Torreón / La Laguna","torreon|gomez palacio|lerdo",5.9],["Monterrey","monterrey|san nicolas de los garza|apodaca|san pedro garza",5.2],["Saltillo","saltillo",5.7],["Chihuahua","chihuahua",5.8],["Ciudad Juárez","ciudad juarez|cd\\.? juarez",5.9],["Hermosillo","hermosillo",6.1],["Mexicali","mexicali",6.0],["Tijuana","tijuana",5.3],["La Paz","la paz",6.0],["Culiacán","culiacan",5.6],["Mazatlán","mazatlan",5.5],["Durango","durango",5.8],["Zacatecas","zacatecas",5.7],["Aguascalientes","aguascalientes",5.7],["San Luis Potosí","san luis potosi",5.6],["Guadalajara","guadalajara|zapopan|tlaquepaque|tonala",5.5],["León, Gto.","leon,? ?gto|leon guanajuato",5.7],["Querétaro","queretaro",5.4],["Ciudad de México","ciudad de mexico|cdmx",5.1],["Puebla","puebla",5.3],["Toluca","toluca",5.2],["Cuernavaca","cuernavaca",5.3],["Morelia","morelia",5.5],["Oaxaca","oaxaca",5.5],["Veracruz","veracruz",4.7],["Tampico","tampico",4.9],["Reynosa","reynosa",5.2],["Villahermosa","villahermosa",4.5],["Mérida","merida",5.4],["Cancún","cancun",5.3],["Acapulco","acapulco",5.6],["Tuxtla Gutiérrez","tuxtla",5.2]];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const num=s=>parseFloat(String(s).replace(/,/g,''));
+function detectCity(t){
+  let x=norm(t).replace(/col\.? juarez/,'').replace(/ciudad de mexico/,'');
+  let best=-1,bi=1e9;
+  CIT.forEach((c,i)=>{const m=new RegExp('\\b('+c[1]+')').exec(x);if(m&&m.index<bi){bi=m.index;best=i}});
+  return best;
+}
+function parse(raw){
+  const t=raw.replace(/\s+/g,' ');
+  const sv=/NO\.? ?DE SERVICIO ?:? ?(\d{12})/i.exec(t)||/\b(\d{12})\b/.exec(t);
+  const pf=/PERIODO FACTURADO ?:? ?(\d{2} [A-ZÁÉ]{3} \d{2}) ?- ?(\d{2} [A-ZÁÉ]{3} \d{2})/i.exec(t);
+  if(!sv||!pf)throw new Error('No encontré el número de servicio o el período. ¿Es el PDF original de CFE?');
+  let kwh=null;
+  const e=/Energ[ií]a ?\(kWh\) ?(\d[\d,]*) (\d[\d,]*) (\d[\d,]*)/i.exec(t);
+  if(e)kwh=num(e[3]);
+  if(kwh==null){let s=0,n=0;for(const k of ['B[aá]sico','Intermedio','Excedente']){const m=new RegExp(k+' (\\d+) [\\d.]+ [\\d.]+','i').exec(t);if(m){s+=+m[1];n++}}if(n)kwh=s}
+  const fac=/Fac\.? ?del Periodo ([\d,]+\.\d{2})/i.exec(t);
+  const dap=/DAP ?\(*\d*\)* ([\d,]+\.\d{2})/i.exec(t);
+  if(kwh==null||!fac)throw new Error('No pude leer el consumo o el importe del período actual.');
+  const imp=num(fac[1])+(dap?num(dap[1]):0);
+  const re=/del (\d{2} [A-ZÁÉ]{3} \d{2}) al (\d{2} [A-ZÁÉ]{3} \d{2}) (\d[\d,]*) \$?([\d,]+\.\d{2})/gi;
+  const rows=[];let m;
+  while((m=re.exec(t))&&rows.length<5)rows.push({periodo:m[1]+' – '+m[2],kwh:num(m[3]),importe:num(m[4])});
+  if(rows.length<5)throw new Error('Solo encontré '+rows.length+' de 5 períodos en la tabla de consumo histórico.');
+  return {servicio:sv[1],periodo_facturado:pf[1]+' – '+pf[2],meses:[{periodo:pf[1]+' – '+pf[2]+' (actual)',kwh:kwh,importe:imp},...rows],direccion:'',_t:t};
+}
+const ST=[["Coahuila","coah",5.8],["Nuevo León","n\\.? ?l",5.3],["Chihuahua","chih",5.8],["Sonora","son",6.1],["Baja California Sur","b\\.? ?c\\.? ?s",6.0],["Baja California","b\\.? ?c",5.5],["Sinaloa","sin",5.6],["Durango","dgo",5.8],["Zacatecas","zac",5.7],["Aguascalientes","ags",5.7],["San Luis Potosí","s\\.? ?l\\.? ?p",5.6],["Jalisco","jal",5.5],["Guanajuato","gto",5.6],["Querétaro","qro",5.4],["Ciudad de México","cdmx|d\\.? ?f",5.1],["Estado de México","mex",5.2],["Puebla","pue",5.3],["Morelos","mor",5.3],["Michoacán","mich",5.4],["Oaxaca","oax",5.4],["Veracruz","ver",4.8],["Tamaulipas","tamps",5.0],["Tabasco","tab",4.5],["Yucatán","yuc",5.4],["Quintana Roo","q\\.? ?roo",5.3],["Guerrero","gro",5.5],["Chiapas","chis",5.1],["Nayarit","nay",5.4],["Colima","col",5.5],["Hidalgo","hgo",5.2],["Tlaxcala","tlax",5.3],["Campeche","camp",5.1]];
+function detectState(t){
+  const x=norm(t);let best=-1,bi=1e9;
+  ST.forEach((s,i)=>{const m=new RegExp(',\\s*('+s[1]+')(?![a-z])').exec(x);if(m&&m.index<bi){bi=m.index;best=i}});
+  return best;
+}
+const CPR=[[1,16,"Ciudad de México"],[20,20,"Aguascalientes"],[21,22,"Baja California"],[23,23,"Baja California Sur"],[24,24,"Campeche"],[25,27,"Coahuila"],[28,28,"Colima"],[29,30,"Chiapas"],[31,33,"Chihuahua"],[34,35,"Durango"],[36,38,"Guanajuato"],[39,41,"Guerrero"],[42,43,"Hidalgo"],[44,49,"Jalisco"],[50,57,"Estado de México"],[58,61,"Michoacán"],[62,62,"Morelos"],[63,63,"Nayarit"],[64,67,"Nuevo León"],[68,71,"Oaxaca"],[72,75,"Puebla"],[76,76,"Querétaro"],[77,77,"Quintana Roo"],[78,79,"San Luis Potosí"],[80,82,"Sinaloa"],[83,85,"Sonora"],[86,86,"Tabasco"],[87,89,"Tamaulipas"],[90,90,"Tlaxcala"],[91,96,"Veracruz"],[97,97,"Yucatán"],[98,99,"Zacatecas"]];
+function getCP(t){const m=/\bC\.? ?P\.? ?(\d{5})\b/i.exec(t.replace(/\s+/g,' '));return m?m[1]:null}
+function cpState(cp){if(!cp)return -1;const n=+cp.slice(0,2);const r=CPR.find(x=>n>=x[0]&&n<=x[1]);return r?ST.findIndex(s=>s[0]===r[2]):-1}
+function geo(txt){
+  let i=detectCity(txt);if(i>=0)return {h:CIT[i][2],nm:CIT[i][0],src:'ciudad'};
+  i=cpState(getCP(txt));if(i>=0)return {h:ST[i][2],nm:ST[i][0],src:'estado'};
+  i=detectState(txt);if(i>=0)return {h:ST[i][2],nm:ST[i][0],src:'estado'};
+  return {h:5.5,nm:'promedio nacional (no se reconoció la ciudad)',src:'nacional'};
+}
+async function jf(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function coords(cp){
+  try{const j=await jf('https://api.zippopotam.us/mx/'+cp);const p=(j.places||[]).map(x=>[+x.latitude,+x.longitude]).filter(x=>x[0]&&x[1]);if(p.length)return [p.reduce((a,x)=>a+x[0],0)/p.length,p.reduce((a,x)=>a+x[1],0)/p.length]}catch(e){}
+  try{const j=await jf('https://nominatim.openstreetmap.org/search?postalcode='+cp+'&country=Mexico&format=json&limit=1');if(j&&j[0])return [+j[0].lat,+j[0].lon]}catch(e){}
+  return null;
+}
+async function nasa(cp){
+  const c=await coords(cp);
+  if(!c||c[0]<14||c[0]>33||c[1]<-119||c[1]>-86)return null;
+  const j=await jf('https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude='+c[1].toFixed(3)+'&latitude='+c[0].toFixed(3)+'&format=JSON',15000);
+  const v=j.properties.parameter.ALLSKY_SFC_SW_DWN.ANN;
+  return (v>3&&v<8)?v:null;
+}
+/*END*/
+function show(d){
+  const ms=(d.meses||[]).map(m=>({p:String(m.periodo||''),k:Number(m.kwh)||0,i:Number(m.importe)||0})).slice(0,6);
+  if(!ms.length)throw new Error('No encontré el historial de consumo en el recibo.');
+  const tk=ms.reduce((a,m)=>a+m.k,0),ti=ms.reduce((a,m)=>a+m.i,0);
+  const prom=tk/12;
+  const hsp=Number(d.hsp_dia)||5,hs=hsp*365/12;
+  const ef=Math.min(1,Math.max(.5,(Number($('ef').value)||80)/100));
+  const porPanel=0.75*hsp*30*ef;
+  const n=Math.max(1,Math.ceil(prom/porPanel));
+  $('r1').textContent=d.servicio||'—';
+  $('r2').textContent=d.periodo_facturado||'—';
+  $('r3').textContent=nf(tk)+' kWh';
+  $('r4').textContent=nf(prom,1)+' kWh';
+  $('r5').textContent='$'+nf(ti,2);
+  $('r6').textContent=nf(hs,0)+' h';
+  $('r6n').textContent=(d.nota_sol||'')+' (≈ '+nf(hsp,1)+' horas solares pico al día × 365 ÷ 12)';
+  $('r7').textContent=n+(n===1?' panel':' paneles');
+  $('r7n').textContent='Cada panel de 750 Wh produce ≈ '+nf(porPanel,0)+' kWh/mes ('+nf(hsp,1)+' h sol pico × 0.75 kW × 30 días × '+Math.round(ef*100)+'% eficiencia). Demanda promedio: '+nf(prom,1)+' kWh/mes.';
+  $('dir').textContent=d.direccion?('Dirección detectada: '+d.direccion):'';
+  const mx=Math.max(...ms.map(m=>m.k),1);
+  $('bars').replaceChildren(...ms.map(m=>{const b=document.createElement('div');b.className='bar';b.style.height=(m.k/mx*100)+'%';const s=document.createElement('span');s.textContent=nf(m.k);b.appendChild(s);return b}));
+  $('lab').replaceChildren(...ms.map(m=>{const x=document.createElement('div');x.textContent=m.p;return x}));
+  $('tb').replaceChildren(...ms.map(m=>{const r=document.createElement('tr');[m.p,nf(m.k),'$'+nf(m.i,2)].forEach(t=>{const c=document.createElement('td');c.textContent=t;r.appendChild(c)});return r}));
+  $('res').style.display='block';
+}
+
+let last=null;
+function applyCity(){if(last)show(last)}
+async function pdfText(file){
+  if(!window.pdfjsLib)throw new Error('No se pudo cargar el lector de PDF. Revisa tu conexión.');
+  const wu='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc=wu;
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),verbosity:0}).promise;
+  let txt='';
+  for(let i=1;i<=Math.min(pdf.numPages,3);i++){const tc=await (await pdf.getPage(i)).getTextContent();txt+=tc.items.map(x=>x.str).join(' ')+' '}
+  return txt;
+}
+async function run(){
+  $('er').textContent='';$('res').style.display='none';
+  const file=$('f').files[0];
+  if(!file){$('er').textContent='Primero selecciona el PDF de tu recibo.';return}
+  if(!(file.type==='application/pdf'||/\.pdf$/i.test(file.name))){$('er').textContent='Solo se aceptan archivos PDF.';return}
+  $('go').disabled=true;$('st').textContent='Leyendo el PDF…';
+  try{
+    const txt=await pdfText(file);
+    last=parse(txt);
+    const g=geo(txt),cp=getCP(txt);
+    last.hsp_dia=g.h;
+    last.nota_sol='Estimación para '+g.nm+(g.src==='estado'?' (promedio del estado)':'')+', según la dirección del recibo; tabla aproximada';
+    show(last);
+    $('st').textContent='Listo. Zona detectada: '+g.nm+'.'+(cp?' Consultando NASA POWER para el C.P. '+cp+'…':'');
+    if(cp){
+      let v=null;try{v=await nasa(cp)}catch(e){}
+      if(v){last.hsp_dia=v;last.nota_sol='Dato de NASA POWER (promedio anual de radiación solar) para el C.P. '+cp+' ('+g.nm+')';show(last);$('st').textContent='Listo. Horas solares pico de NASA POWER para el C.P. '+cp+'.'}
+      else $('st').textContent='Listo. No se pudo consultar NASA POWER; se usó la estimación de '+g.nm+'.';
+    }
+  }catch(e){$('er').textContent=(e&&e.message)||'No se pudo leer el PDF.';$('st').textContent=''}
+  $('go').disabled=false;
+}
+$('go').addEventListener('click',run);
+$('ef').addEventListener('input',()=>{if(last)applyCity()});
+</script>
+</body>
+</html>
