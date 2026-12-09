@@ -203,7 +203,7 @@ async function run(){
     $('st').textContent='Listo. Zona detectada: '+g.nm+'.'+(cp?' Consultando NASA POWER para el C.P. '+cp+'…':'');
     if(cp){
       let v=null;try{v=await nasa(cp)}catch(e){}
-      if(v){last.hsp_dia=v;last.nota_sol='Dato de NASA POWER (promedio anual de radiación solar) para el C.P. '+cp+' ('+g.nm+')';show(last);$('st').textContent='Listo. Horas solares pico de NASA POWER para el C.P. '+cp+'.'}
+      if(v){last.hsp_dia=v;last.nota_sol='Dato de NASA POWER (promedio anual de radiación solar) para el C.P. '+cp+' ('+g.nm+')';show(last);$('st').textContent='Listo.'}
       else $('st').textContent='Listo. No se pudo consultar NASA POWER; se usó la estimación de '+g.nm+'.';
     }
   }catch(e){$('er').textContent=(e&&e.message)||'No se pudo leer el PDF.';$('st').textContent=''}
