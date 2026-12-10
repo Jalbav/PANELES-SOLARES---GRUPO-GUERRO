@@ -42,6 +42,9 @@ th:first-child,td:first-child{text-align:left}
 label{font-size:.9rem;color:var(--mu)}
 input[type=number]{width:70px;padding:5px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
 #res{display:none}
+#rh{display:none;text-align:center;margin-bottom:10px}
+.pb{text-align:center;margin-bottom:6px}
+@media print{body{background:#fff}.drop,.pb{display:none!important}#rh{display:block!important}}
 </style>
 <script data-goatcounter="https://juanalba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -55,13 +58,15 @@ input[type=number]{width:70px;padding:5px;border-radius:6px;border:1px solid var
   <strong>Paso 1 · Sube tu recibo de luz más reciente</strong>
   <input type="file" id="f" accept="application/pdf">
   <span class="note" style="margin:0">Sube el PDF original de tu recibo (el que descargas de CFE). El PDF se lee en tu equipo y no se sube a ningún servidor; solo se consulta el código postal para estimar la radiación solar.</span>
-  <label>Eficiencia del sistema (pérdidas): <input type="number" id="ef" value="80" min="50" max="100"> %</label>
+  <label>Eficiencia del sistema (pérdidas): <input type="number" id="ef" value="75" min="50" max="100"> %</label>
   <button id="go">Analizar PDF</button>
   <div id="st" class="note" style="margin:0"></div>
   <div id="er" class="err"></div>
 </div>
 
 <div id="res">
+  <div id="rh"><div class="co">GRUPO GUERRO</div><div style="font-size:24px;font-weight:700;letter-spacing:.08em">COBERTURA PANELES SOLARES</div><div class="sub" id="rhd" style="margin:4px 0 0"></div></div>
+  <div class="pb"><button id="pdfb">Descargar reporte en PDF</button></div>
   <div class="grid">
     <div class="card"><div class="k">1 · No. de servicio</div><div class="v s" id="r1"></div></div>
     <div class="card"><div class="k">2 · Período facturado</div><div class="v s" id="r2"></div></div>
@@ -71,7 +76,7 @@ input[type=number]{width:70px;padding:5px;border-radius:6px;border:1px solid var
     <div class="card"><div class="k">6 · Horas solares pico al mes (prom.)</div><div class="v" id="r6"></div><div class="note" id="r6n" style="margin-top:4px"></div></div>
   </div>
   <div class="card hero" style="margin-top:12px">
-    <div class="k">7 · Paneles de 750 Wh sugeridos para cubrir la demanda mensual</div>
+    <div class="k">7 · Paneles de 715 Wh sugeridos para cubrir la demanda mensual</div>
     <div class="v" id="r7"></div>
     <div class="note" id="r7n"></div>
   </div>
@@ -89,6 +94,8 @@ input[type=number]{width:70px;padding:5px;border-radius:6px;border:1px solid var
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const nf=(n,d=0)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -156,8 +163,8 @@ function show(d){
   const tk=ms.reduce((a,m)=>a+m.k,0),ti=ms.reduce((a,m)=>a+m.i,0);
   const prom=tk/12;
   const hsp=Number(d.hsp_dia)||5,hs=hsp*365/12;
-  const ef=Math.min(1,Math.max(.5,(Number($('ef').value)||80)/100));
-  const porPanel=0.75*hsp*30*ef;
+  const ef=Math.min(1,Math.max(.5,(Number($('ef').value)||75)/100));
+  const porPanel=0.715*hsp*30*ef;
   const n=Math.max(1,Math.ceil(prom/porPanel));
   $('r1').textContent=d.servicio||'—';
   $('r2').textContent=d.periodo_facturado||'—';
@@ -167,7 +174,7 @@ function show(d){
   $('r6').textContent=nf(hs,0)+' h';
   $('r6n').textContent=(d.nota_sol||'')+' (≈ '+nf(hsp,1)+' horas solares pico al día × 365 ÷ 12)';
   $('r7').textContent=n+(n===1?' panel':' paneles');
-  $('r7n').textContent='Cada panel de 750 Wh produce ≈ '+nf(porPanel,0)+' kWh/mes ('+nf(hsp,1)+' h sol pico × 0.75 kW × 30 días × '+Math.round(ef*100)+'% eficiencia). Demanda promedio: '+nf(prom,1)+' kWh/mes.';
+  $('r7n').textContent='Cada panel de 715 Wh produce ≈ '+nf(porPanel,0)+' kWh/mes ('+nf(hsp,1)+' h sol pico × 0.715 kW × 30 días × '+Math.round(ef*100)+'% eficiencia). Demanda promedio: '+nf(prom,1)+' kWh/mes.';
   $('dir').textContent=d.direccion?('Dirección detectada: '+d.direccion):'';
   const mx=Math.max(...ms.map(m=>m.k),1);
   $('bars').replaceChildren(...ms.map(m=>{const b=document.createElement('div');b.className='bar';b.style.height=(m.k/mx*100)+'%';const s=document.createElement('span');s.textContent=nf(m.k);b.appendChild(s);return b}));
@@ -209,6 +216,35 @@ async function run(){
   }catch(e){$('er').textContent=(e&&e.message)||'No se pudo leer el PDF.';$('st').textContent=''}
   $('go').disabled=false;
 }
+
+async function savePDF(){
+  const b=$('pdfb'),t0=b.textContent,root=document.documentElement,prev=root.getAttribute('data-theme');
+  b.disabled=true;b.textContent='Generando PDF…';
+  try{
+    if(!window.html2canvas||!window.jspdf)throw new Error('lib');
+    root.setAttribute('data-theme','light');
+    $('rhd').textContent='Servicio '+((last&&last.servicio)||'')+' · Período '+((last&&last.periodo_facturado)||'')+' · Generado el '+new Date().toLocaleDateString('es-MX');
+    $('rh').style.display='block';
+    const BG='#eef5ef';
+    const cv=await html2canvas($('res'),{scale:2,backgroundColor:BG,ignoreElements:el=>el.classList&&el.classList.contains('pb')});
+    const W=595.28,H=841.89,M=24,iw=W-2*M,ph=(H-2*M)*cv.width/iw;
+    const pdf=new window.jspdf.jsPDF('p','pt','a4');
+    for(let y=0,p=0;y<cv.height;y+=ph,p++){
+      const sh=Math.min(ph,cv.height-y),s=document.createElement('canvas');
+      s.width=cv.width;s.height=sh;
+      const cx=s.getContext('2d');cx.fillStyle=BG;cx.fillRect(0,0,s.width,sh);
+      cx.drawImage(cv,0,y,cv.width,sh,0,0,cv.width,sh);
+      if(p)pdf.addPage();
+      pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',M,M,iw,sh*iw/cv.width);
+    }
+    pdf.save('Reporte-paneles-solares-'+((last&&last.servicio)||'recibo')+'.pdf');
+  }catch(e){window.print()}
+  finally{
+    if(prev===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prev);
+    $('rh').style.display='';b.disabled=false;b.textContent=t0;
+  }
+}
+$('pdfb').addEventListener('click',savePDF);
 $('go').addEventListener('click',run);
 $('ef').addEventListener('input',()=>{if(last)applyCity()});
 </script>
